@@ -1,0 +1,40 @@
+name: Crear APK Uber Moto
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar proyecto
+        run: |
+          unzip -o UberMotoColombia_Android_min1200.zip
+          cd UberMotoColombia
+          echo "Proyecto preparado"
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Compilar APK
+        run: |
+          cd UberMotoColombia
+          gradle assembleDebug --no-daemon
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UberMotoColombia-APK
+          path: UberMotoColombia/app/build/outputs/apk/debug/app-debug.apk
